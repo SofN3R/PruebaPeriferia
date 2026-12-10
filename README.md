@@ -2,7 +2,9 @@
 
 ## Cómo ejecutar el servicio
 *Requisito: Go 1.22, yo utilicé 1.26.12*
-1. Clonar el repositorio: https://github.com/SofN3R/PruebaPeriferia
+1. Clonar el repositorio:
+    - git clone https://github.com/SofN3R/PruebaPeriferia.git
+    - cd PruebaPeriferia
 2. En la raíz de proyecto, abrir una terminal y ejecutar los siguientes comandos en orden:
     - go build ./...
     - go run .
@@ -11,14 +13,14 @@
     - go test -race
 
 4. Para probar los endpoints:
-- Puedes utilizar postman si lo tienes o usar CURL:
+- Puedes utilizar postman si lo tienes o usar CURL en un terminal CMD:
     - Para crear cuentas:
-        - curl.exe -i -X POST http://localhost:8080/accounts -H "Content-Type: application/json" --data-raw '{"owner":"Ana","initial_balance":10000}'
-        - curl.exe -i -X POST http://localhost:8080/accounts -H "Content-Type: application/json" --data-raw '{"owner":"Luis","initial_balance":500}'
+        - curl.exe -i -X POST http://localhost:8080/accounts -H "Content-Type: application/json" --data-raw "{\"owner\":\"Ana\",\"initial_balance\":10000}"
+        curl.exe -i -X POST http://localhost:8080/accounts -H "Content-Type: application/json" --data-raw "{\"owner\":\"Luis\",\"initial_balance\":500}"
     - Para consultar cuenta por id:
         - curl.exe -i http://localhost:8080/accounts/acc_1
     - Para realizar una transacción:
-        - curl.exe -i -X POST http://localhost:8080/transfers -H "Content-Type: application/json" --data-raw '{"from_account_id":"acc_1","to_account_id":"acc_2","amount":2500}'
+        - curl.exe -i -X POST http://localhost:8080/transfers -H "Content-Type: application/json" --data-raw "{\"from_account_id\":\"acc_1\",\"to_account_id\":\"acc_2\",\"amount\":2500}"
 
 
 ### Decisión técnica más importante que tomé:
