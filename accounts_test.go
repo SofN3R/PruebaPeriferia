@@ -8,6 +8,7 @@ import (
 	"testing"
 )
 
+// TestCreateAccount for test the handleCreateAccount function
 func TestCreateAccount(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -79,5 +80,52 @@ func TestCreateAccountRejectsWrongMethod(t *testing.T) {
 
 	if recorder.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("status = %d, se esperaba %d", recorder.Code, http.StatusMethodNotAllowed)
+	}
+}
+
+// TestGetAccount for test the handleGetAccount function
+func TestGetAccount(t *testing.T) {
+	store := newStore()
+	store.accounts["acc_1"] = Account{
+		ID:      "acc_1",
+		Owner:   "Ana",
+		Balance: 10000,
+	}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/accounts/{id}", store.handleGetAccount)
+
+	request := httptest.NewRequest(http.MethodGet, "/accounts/acc_1", nil)
+	recorder := httptest.NewRecorder()
+
+	mux.ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d; se esperaba %d", recorder.Code, http.StatusOK)
+	}
+
+	var account Account
+	if err := json.NewDecoder(recorder.Body).Decode(&account); err != nil {
+		t.Fatalf("no se pudo leer la cuenta de la respuesta: %v", err)
+	}
+
+	if account.ID != "acc_1" || account.Owner != "Ana" || account.Balance != 10000 {
+		t.Fatalf("cuenta inesperada: %+v", account)
+	}
+}
+
+func TestGetAccountNotFound(t *testing.T) {
+	store := newStore()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/accounts/{id}", store.handleGetAccount)
+
+	request := httptest.NewRequest(http.MethodGet, "/accounts/acc_999", nil)
+	recorder := httptest.NewRecorder()
+
+	mux.ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusNotFound {
+		t.Fatalf("status = %d; se esperaba %d", recorder.Code, http.StatusNotFound)
 	}
 }
